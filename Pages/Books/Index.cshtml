@@ -11,15 +11,19 @@
     <a asp-page="Create">Create New</a>
 </p>
 
-<!-- filtrare dupa autor: autorul se alege dintr-un dropdownlist -->
-<form method="get" class="row g-2 mb-3">
-    <div class="col-auto">
-        <select asp-for="AuthorID" asp-items="Model.AuthorList" class="form-select">
-            <option value="">-- Toti autorii --</option>
-        </select>
-    </div>
-    <div class="col-auto">
-        <input type="submit" value="Filtreaza" class="btn btn-secondary" />
+<!-- cautare dupa titlu / numele autorului + filtrare dupa autor (dropdownlist) -->
+<form asp-page="./Index" method="get">
+    <div class="form-actions no-color">
+        <p>
+            Find by Book Title / Author Name:
+            <input type="text" name="SearchString" value="@Model.CurrentFilter" />
+            <select asp-for="AuthorID" asp-items="Model.AuthorList">
+                <option value="">-- Toti autorii --</option>
+            </select>
+            <input type="hidden" name="sortOrder" value="@Model.CurrentSort" />
+            <input type="submit" value="Search" class="btn btn-primary" /> |
+            <a asp-page="./Index">Back to full List</a>
+        </p>
     </div>
 </form>
 
@@ -27,10 +31,16 @@
     <thead>
         <tr>
             <th>
-                @Html.DisplayNameFor(model => model.Book[0].Title)
+                <a asp-page="./Index" asp-route-sortOrder="@Model.TitleSort"
+                   asp-route-searchString="@Model.CurrentFilter" asp-route-AuthorID="@Model.AuthorID">
+                    @Html.DisplayNameFor(model => model.Book[0].Title)
+                </a>
             </th>
             <th>
-                @Html.DisplayNameFor(model => model.Book[0].Author.FullName)
+                <a asp-page="./Index" asp-route-sortOrder="@Model.AuthorSort"
+                   asp-route-searchString="@Model.CurrentFilter" asp-route-AuthorID="@Model.AuthorID">
+                    @Html.DisplayNameFor(model => model.Book[0].Author)
+                </a>
             </th>
             <th>
                 @Html.DisplayNameFor(model => model.Book[0].Price)
@@ -79,7 +89,7 @@
                 }
             </td>
             <td>
-                <a asp-page="./Index" asp-route-id="@item.ID" asp-route-AuthorID="@Model.AuthorID">Select</a> |
+                <a asp-page="./Index" asp-route-id="@item.ID" asp-route-sortOrder="@Model.CurrentSort" asp-route-searchString="@Model.CurrentFilter" asp-route-AuthorID="@Model.AuthorID">Select</a> |
                 <a asp-page="./Edit" asp-route-id="@item.ID">Edit</a> |
                 <a asp-page="./Details" asp-route-id="@item.ID">Details</a> |
                 <a asp-page="./Delete" asp-route-id="@item.ID">Delete</a>

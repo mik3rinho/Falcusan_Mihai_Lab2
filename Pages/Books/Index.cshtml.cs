@@ -25,13 +25,19 @@ namespace Falcusan_Mihai_Lab2.Pages.Books
         public int BookID { get; set; }
         public int CategoryID { get; set; }
 
+        // sortare si cautare
+        public string TitleSort { get; set; }
+        public string AuthorSort { get; set; }
+        public string CurrentSort { get; set; }
+        public string CurrentFilter { get; set; }
+
         // autorul ales in dropdownlist (vine din URL: /?AuthorID=1)
         [BindProperty(SupportsGet = true)]
         public int? AuthorID { get; set; }
 
         public SelectList AuthorList { get; set; } = default!;
 
-        public async Task OnGetAsync(int? id, int? categoryID)
+        public async Task OnGetAsync(int? id, int? categoryID, string sortOrder, string searchString)
         {
             var authors = await _context.Author
                 .OrderBy(a => a.LastName)
@@ -39,6 +45,12 @@ namespace Falcusan_Mihai_Lab2.Pages.Books
             AuthorList = new SelectList(authors, "ID", "FullName");
 
             BookD = new BookData();
+
+            // la fiecare click pe antet, ordinea se inverseaza (crescator <-> descrescator)
+            TitleSort = String.IsNullOrEmpty(sortOrder) ? "title_desc" : "";
+            AuthorSort = sortOrder == "author" ? "author_desc" : "author";
+            CurrentSort = sortOrder;
+            CurrentFilter = searchString;
 
             var books = _context.Book
                 .Include(b => b.Author)
@@ -54,7 +66,15 @@ namespace Falcusan_Mihai_Lab2.Pages.Books
             }
 
             BookD.Books = await books.OrderBy(b => b.Title).ToListAsync();
-            Book = BookD.Books.ToList();
+
+            // cautare dupa titlu sau dupa numele autorului (fara diferenta intre litere mari si mici)
+            if (!String.IsNullOrEmpty(searchString))
+            {
+                BookD.Books = BookD.Books.Where(s =>
+                    s.Title.Contains(searchString, StringComparison.OrdinalIgnoreCase)
+                    || (s.Author != null && s.Author.FirstName.Contains(searchString, StringComparison.OrdinalIgnoreCase))
+                    || (s.Author != null && s.Author.LastName.Contains(searchString, StringComparison.OrdinalIgnoreCase)));
+            }
 
             // cartea selectata (linkul Select) este evidentiata in tabel
             if (id != null)
@@ -66,6 +86,24 @@ namespace Falcusan_Mihai_Lab2.Pages.Books
                     BookD.Categories = book.BookCategories.Select(s => s.Category);
                 }
             }
+
+            switch (sortOrder)
+            {
+                case "title_desc":
+                    BookD.Books = BookD.Books.OrderByDescending(s => s.Title);
+                    break;
+                case "author_desc":
+                    BookD.Books = BookD.Books.OrderByDescending(s => s.Author?.FullName);
+                    break;
+                case "author":
+                    BookD.Books = BookD.Books.OrderBy(s => s.Author?.FullName);
+                    break;
+                default:
+                    BookD.Books = BookD.Books.OrderBy(s => s.Title);
+                    break;
+            }
+
+            Book = BookD.Books.ToList();
         }
     }
 }

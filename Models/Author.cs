@@ -15,7 +15,7 @@ namespace Falcusan_Mihai_Lab2.Models
 
         // numele complet, folosit in dropdown si in listele de carti (nu se salveaza in baza de date)
         [NotMapped]
-        [Display(Name = "Author")]
+        [Display(Name = "Full Name")]
         public string FullName => FirstName + " " + LastName;
 
         [ScaffoldColumn(false)]
