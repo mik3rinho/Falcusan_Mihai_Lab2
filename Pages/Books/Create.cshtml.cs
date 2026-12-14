@@ -10,7 +10,7 @@ using Falcusan_Mihai_Lab2.Models;
 
 namespace Falcusan_Mihai_Lab2.Pages.Books
 {
-    public class CreateModel : PageModel
+    public class CreateModel : BookCategoriesPageModel
     {
         private readonly Falcusan_Mihai_Lab2.Data.Falcusan_Mihai_Lab2Context _context;
 
@@ -22,6 +22,12 @@ namespace Falcusan_Mihai_Lab2.Pages.Books
         public IActionResult OnGet()
         {
             IncarcaListe();
+
+            // o carte noua nu are inca nicio categorie => toate checkbox-urile nebifate
+            var book = new Book();
+            book.BookCategories = new List<BookCategory>();
+            PopulateAssignedCategoryData(_context, book);
+
             return Page();
         }
 
@@ -29,14 +35,31 @@ namespace Falcusan_Mihai_Lab2.Pages.Books
         public Book Book { get; set; } = default!;
 
         // For more information, see https://aka.ms/RazorPagesCRUD.
-        public async Task<IActionResult> OnPostAsync()
+        public async Task<IActionResult> OnPostAsync(string[] selectedCategories)
         {
+            // construim lista de categorii din checkbox-urile bifate
+            var newBook = new Book();
+            newBook.BookCategories = new List<BookCategory>();
+            if (selectedCategories != null)
+            {
+                foreach (var cat in selectedCategories)
+                {
+                    var catToAdd = new BookCategory
+                    {
+                        CategoryID = int.Parse(cat)
+                    };
+                    newBook.BookCategories.Add(catToAdd);
+                }
+            }
+
             if (!ModelState.IsValid)
             {
                 IncarcaListe();
+                PopulateAssignedCategoryData(_context, newBook);
                 return Page();
             }
 
+            Book.BookCategories = newBook.BookCategories;
             _context.Book.Add(Book);
             await _context.SaveChangesAsync();
 
