@@ -23,5 +23,8 @@ namespace Falcusan_Mihai_Lab2.Models
         // cheie straina si navigation property catre Author (inlocuiesc vechea proprietate string Author)
         public int? AuthorID { get; set; }
         public Author? Author { get; set; } //navigation property
+
+        [Display(Name = "Categories")]
+        public ICollection<BookCategory>? BookCategories { get; set; }
     }
 }
